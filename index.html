@@ -527,7 +527,7 @@
       releaseConfetti();
     });
 
-    const message = "¡Hola, Yeimy! Confirmo mi asistencia a la celebración de jubilación de la Profe Amada Glorita. 🎉";
+    const message = "¡Hola, Yeimy! Confirmo mi asistencia a la celebración de una vida dedicada a enseñar Glorita. 🎉";
     document.getElementById("rsvp-link").href =
       "https://wa.me/573113180027?text=" + encodeURIComponent(message);
 
@@ -542,7 +542,7 @@
     function updateCountdown() {
       const remaining = eventDate.getTime() - Date.now();
       if (remaining <= 0) {
-        document.getElementById("countdown").innerHTML = '<span class="countdown-ended">¡Hoy celebramos a la Profe Amada Glorita! ✨</span>';
+        document.getElementById("countdown").innerHTML = '<span class="countdown-ended">¡Hoy celebramos a la Profe Glorita! ✨</span>';
         return;
       }
       const values = {
