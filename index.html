@@ -6,47 +6,6 @@
   <meta name="theme-color" content="#0B1B3A">
   <meta name="description" content="Acompáñanos a celebrar">
   <title>Celebramos a la Profe Glorita</title>
-  .rsvp-box {
-      max-width: 440px;
-      margin: 18px auto 0;
-      display: grid;
-      gap: 10px;
-    }
-    .rsvp-input {
-      width: 100%;
-      min-height: 46px;
-      padding: 12px 16px;
-      border: 1px solid #cbb996;
-      border-radius: 12px;
-      background: #fff;
-      color: var(--navy);
-      font: 400 .95rem/1.3 system-ui, sans-serif;
-    }
-    .rsvp-input:focus {
-      outline: 2px solid var(--gold);
-      border-color: var(--navy);
-    }
-    .rsvp-decline {
-      color: var(--navy);
-      background: transparent;
-      border-color: #cbb996;
-    }
-    .rsvp-decline:hover {
-      background: rgb(11 27 58 / 6%);
-    }
-    .calendar-button {
-      color: var(--cream);
-      background: var(--navy);
-    }
-    .calendar-button:hover {
-      background: #162e5c;
-    }
-    .rsvp-feedback {
-      min-height: 1.2em;
-      margin: 0;
-      color: #8a2c2c;
-      font: 600 .8rem/1.3 system-ui, sans-serif;
-    }
   <style>
     :root {
       color-scheme: light;
@@ -309,14 +268,6 @@
     }
     .time-period { color: var(--cream); font: 600 .85rem/1.2 system-ui, sans-serif; }
     .venue-name { display: block; margin: 11px 0; font-size: .95rem; line-height: 1.35; }
-    .venue-link {
-      display: inline-block;
-      margin-top: 3px;
-      color: var(--gold);
-      font: 650 .76rem/1.4 system-ui, sans-serif;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
     .map-preview {
       position: relative;
       display: grid;
@@ -394,6 +345,49 @@
     .rsvp { color: #46536a; font-size: .95rem; font-style: italic; line-height: 1.65; }
     .rsvp-button { color: #fff; background: #287c68; }
     .rsvp-button:hover { background: #1d6655; box-shadow: 0 8px 24px rgb(40 124 104 / 20%); }
+
+    .rsvp-box {
+      max-width: 440px;
+      margin: 18px auto 0;
+      display: grid;
+      gap: 10px;
+    }
+    .rsvp-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 16px;
+      border: 1px solid #cbb996;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--navy);
+      font: 400 .95rem/1.3 system-ui, sans-serif;
+    }
+    .rsvp-input:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--navy);
+    }
+    .rsvp-decline {
+      color: var(--navy);
+      background: transparent;
+      border-color: #cbb996;
+    }
+    .rsvp-decline:hover {
+      background: rgb(11 27 58 / 6%);
+    }
+    .calendar-button {
+      color: var(--cream);
+      background: var(--navy);
+    }
+    .calendar-button:hover {
+      background: #162e5c;
+    }
+    .rsvp-feedback {
+      min-height: 1.2em;
+      margin: 0;
+      color: #8a2c2c;
+      font: 600 .8rem/1.3 system-ui, sans-serif;
+    }
+
     .gift-note {
       margin: 28px auto 0;
       padding: 18px 22px;
@@ -454,7 +448,7 @@
       <div class="stars" aria-hidden="true"></div>
       <div class="intro-content">
         <p class="eyebrow">Una invitación muy especial</p>
-<h1 id="intro-title">La Profe Glorita</h1>
+        <h1 id="intro-title">La Profe Glorita</h1>
         <p class="intro-subtitle">tiene algo que contarte…</p>
 
         <div class="video-frame" aria-label="Video de invitación">
@@ -524,7 +518,7 @@
         </div>
 
         <p class="rsvp">Tu compañía hará este día aún más especial.<br>¿Me acompañas?<br><br>Por favor confirmar asistencia por WhatsApp.<br>Así puedo preparar todo con cariño para ti.</p>
-       <div class="rsvp-box">
+        <div class="rsvp-box">
           <label class="detail-label" for="guest-names" style="margin-bottom:0; color:#8a6c23;">Nombre y apellido de quienes asisten</label>
           <input
             class="rsvp-input"
@@ -544,8 +538,7 @@
             📅 Guardar en mi calendario
           </button>
         </div>
-          Confirmar por WhatsApp <span aria-hidden="true">♡</span>
-        </a>
+
         <p class="gift-note">
           <span class="gift-note-label">Un detalle de cariño</span>
           <strong>🎁 Lluvia de sobres</strong>
@@ -587,50 +580,22 @@
       releaseConfetti();
     });
 
-    const message = "¡Hola, Yeimy! Confirmo mi asistencia a la celebración de una vida dedicada a enseñar Glorita. 🎉";
-    document.getElementById("rsvp-link").href =
-      "https://wa.me/573113180027?text=" + encodeURIComponent(message);
+    const guestInput = document.getElementById("guest-names");
+    const rsvpFeedback = document.getElementById("rsvp-feedback");
 
-    const eventDate = new Date(2027, 0, 30, 19, 30, 0);
-    const countdownNodes = {
-      days: document.getElementById("days"),
-      hours: document.getElementById("hours"),
-      minutes: document.getElementById("minutes"),
-      seconds: document.getElementById("seconds")
-    };
-
-    function updateCountdown() {
-      const remaining = eventDate.getTime() - Date.now();
-      if (remaining <= 0) {
-        document.getElementById("countdown").innerHTML = '<span class="countdown-ended">¡Hoy celebramos a la Profe Glorita! ✨</span>';
+    function sendWhatsApp(attending) {
+      const names = guestInput.value.trim();
+      if (!names) {
+        rsvpFeedback.textContent = "Por favor escribe tu nombre y apellido (o el de quienes asisten).";
+        guestInput.focus();
         return;
       }
-      const values = {
-        days: Math.floor(remaining / 86_400_000),
-        hours: Math.floor((remaining / 3_600_000) % 24),
-        minutes: Math.floor((remaining / 60_000) % 60),
-        seconds: Math.floor((remaining / 1_000) % 60)
-      };
-      for (const [unit, node] of Object.entries(countdownNodes)) node.textContent = values[unit];
-      window.setTimeout(updateCountdown, 1000);
+      rsvpFeedback.textContent = "";
+      const text = attending
+        ? `¡Hola, Yeimy! Confirmo asistencia de: ${names} a la celebración de una vida dedicada a enseñar Glorita. 🎉`
+        : `¡Hola, Yeimy! Soy ${names}. Lamentablemente no podré asistir a la celebración de Glorita, pero le envío todo mi cariño.`;
+      const url = "https://wa.me/573113180027?text=" + encodeURIComponent(text);
+      window.open(url, "_blank", "noopener,noreferrer");
     }
-    updateCountdown();
 
-    function releaseConfetti() {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const colors = ["#e8bd70", "#e88475", "#91aa94", "#fffaf0"];
-      for (let i = 0; i < 48; i++) {
-        const piece = document.createElement("span");
-        piece.className = "confetti-piece";
-        piece.setAttribute("aria-hidden", "true");
-        piece.style.left = `${Math.random() * 100}vw`;
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.setProperty("--drift", `${Math.random() * 180 - 90}px`);
-        piece.style.animationDelay = `${Math.random() * 500}ms`;
-        document.body.append(piece);
-        window.setTimeout(() => piece.remove(), 3500);
-      }
-    }
-  </script>
-</body>
-</html>
+    document.getElementById("rsvp-confirm").addEventListener("click", () => sendWhatsApp
