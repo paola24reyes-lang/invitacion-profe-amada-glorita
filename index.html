@@ -16,7 +16,7 @@
       --ink: #0B1B3A;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html { scroll-behavior: smooth; }
 
@@ -211,7 +211,7 @@
       line-height: 1.05;
     }
 
-    .title-note { margin: 0 0 20px;     color: #46536a; font-size: 1rem; font-style: italic; }
+    .title-note { margin: 0 0 20px; color: #46536a; font-size: 1rem; font-style: italic; }
 
     .motto {
       max-width: 470px;
@@ -423,8 +423,7 @@
             <small>El video de la Profe Amada Glorita aparecerá aquí. Puedes añadirlo ahora o más adelante.</small>
           </div>
           <video id="intro-video" controls playsinline preload="metadata" aria-label="Video de invitación de la Profe Amada Glorita">
-          
-<source src="Glorita3.MOV" type="video/quicktime">
+            <source src="Glorita3.mp4" type="video/mp4">
           </video>
         </div>
 
