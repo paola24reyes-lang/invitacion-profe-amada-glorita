@@ -598,4 +598,76 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    document.getElementById("rsvp-confirm").addEventListener("click", () => sendWhatsApp
+    document.getElementById("rsvp-confirm").addEventListener("click", () => sendWhatsApp(true));
+    document.getElementById("rsvp-decline").addEventListener("click", () => sendWhatsApp(false));
+
+    document.getElementById("add-calendar").addEventListener("click", () => {
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Invitacion Profe Glorita//ES",
+        "BEGIN:VEVENT",
+        "UID:glorita-jubilacion-20270130@invitacion",
+        "DTSTAMP:20261230T190000Z",
+        "DTSTART:20270131T003000Z",
+        "DTEND:20270131T043000Z",
+        "SUMMARY:Celebración jubilación Profe Glorita",
+        "LOCATION:Casa de Eventos Casa Blanca",
+        "DESCRIPTION:Confirmar asistencia por WhatsApp con Yeimy Alejandra Mosquera Popo.",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "celebracion-profe-glorita.ics";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    });
+
+    const eventDate = new Date(2027, 0, 30, 19, 30, 0);
+    const countdownNodes = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds")
+    };
+
+    function updateCountdown() {
+      const remaining = eventDate.getTime() - Date.now();
+      if (remaining <= 0) {
+        document.getElementById("countdown").innerHTML = '<span class="countdown-ended">¡Hoy celebramos a la Profe Glorita! ✨</span>';
+        return;
+      }
+      const values = {
+        days: Math.floor(remaining / 86_400_000),
+        hours: Math.floor((remaining / 3_600_000) % 24),
+        minutes: Math.floor((remaining / 60_000) % 60),
+        seconds: Math.floor((remaining / 1_000) % 60)
+      };
+      for (const [unit, node] of Object.entries(countdownNodes)) node.textContent = values[unit];
+      window.setTimeout(updateCountdown, 1000);
+    }
+    updateCountdown();
+
+    function releaseConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#e8bd70", "#e88475", "#91aa94", "#fffaf0"];
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.setAttribute("aria-hidden", "true");
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty("--drift", `${Math.random() * 180 - 90}px`);
+        piece.style.animationDelay = `${Math.random() * 500}ms`;
+        document.body.append(piece);
+        window.setTimeout(() => piece.remove(), 3500);
+      }
+    }
+  </script>
+</body>
+</html>
