@@ -204,7 +204,8 @@
     .card .eyebrow { color: #8a6c23; }
 
     .card h2 {
-      margin-bottom: 6px;
+      margin-top: 34px;
+      margin-bottom: 14px;
       color: var(--navy);
       font-size: clamp(2.9rem, 10vw, 5.2rem);
       font-weight: 400;
@@ -215,7 +216,7 @@
 
     .motto {
       max-width: 470px;
-      margin: 0 auto 28px;
+      margin: 0 auto 34px;
       color: #8a6c23;
       font-size: clamp(1.15rem, 3.6vw, 1.5rem);
       font-style: italic;
@@ -224,17 +225,18 @@
 
     .tribute-copy {
       max-width: 540px;
-      margin: 0 auto 28px;
+      margin: 0 auto 32px;
       color: var(--navy);
       font-size: clamp(.98rem, 2.5vw, 1.08rem);
-      line-height: 1.7;
+      line-height: 1.8;
     }
 
+    .tribute-copy p { margin-bottom: 18px; }
     .tribute-copy p:last-child { margin-bottom: 0; }
 
     .details {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
       margin: 30px 0 27px;
       padding: 0;
@@ -446,7 +448,7 @@
     @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fall { to { transform: translate(var(--drift), 110vh) rotate(760deg); opacity: .85; } }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
       .details { grid-template-columns: 1fr; gap: 12px; }
       .detail { min-height: 0; }
       .map-preview { height: 160px; }
