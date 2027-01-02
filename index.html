@@ -15,7 +15,6 @@
       --gold: #E0B84F;
       --ink: #0B1B3A;
     }
-    }
 
     *, *::before, *::after { box-sizing: border-box; }
 
@@ -26,7 +25,6 @@
       color: var(--ink);
       background: var(--cream);
       font-family: Georgia, "Times New Roman", serif;
-    }
     }
 
     button, a { font: inherit; }
@@ -451,18 +449,10 @@
     @keyframes fall { to { transform: translate(var(--drift), 110vh) rotate(760deg); opacity: .85; } }
 
     @media (max-width: 680px) {
-      .card { padding: 26px 14px; }
-      .details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-      .detail { min-height: 0; padding: 12px 6px; }
-      .detail-label { margin-bottom: 4px; font-size: .58rem; letter-spacing: .06em; }
-      .date-day, .date-month { font-size: .72rem; }
-      .date-number { font-size: 1.55rem; }
-      .time-number { margin: 8px 0 2px; font-size: 1.35rem; }
-      .time-period { font-size: .68rem; }
-      .venue-name { margin: 6px 0; font-size: .72rem; line-height: 1.25; }
-      .map-preview { height: 78px; margin-top: 8px; }
-      .map-preview::before { top: 10px; width: 14px; height: 14px; }
-      .map-preview span { padding: 4px 2px; font-size: .52rem; }
+      .details { grid-template-columns: 1fr; gap: 12px; }
+      .detail { min-height: 0; }
+      .map-preview { height: 160px; }
+      .detail-label { margin-bottom: 4px; }
       .intro { padding-inline: 16px; }
       .video-placeholder small { max-width: 260px; margin-inline: auto; }
     }
