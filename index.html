@@ -233,13 +233,13 @@
     .tribute-copy p { margin-bottom: 18px; }
     .tribute-copy p:last-child { margin-bottom: 0; }
 
-.details {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 30px 0 27px;
-  padding: 0;
-}
+    .details {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 30px 0 27px;
+      padding: 0;
+    }
 
     .detail {
       min-width: 0;
@@ -386,46 +386,6 @@
       color: #8a2c2c;
       font: 600 .8rem/1.3 system-ui, sans-serif;
     }
-
-    .guest-list-card {
-      max-width: 440px;
-      margin: 22px auto 0;
-      padding: 18px 20px;
-      border: 1px solid #e2d3b3;
-      border-radius: 14px;
-      background: #fffdf8;
-      text-align: left;
-    }
-    .guest-list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .guest-list-items {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 8px;
-      font: 400 .9rem/1.4 system-ui, sans-serif;
-      color: var(--navy);
-    }
-    .guest-list-item {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #f6efe0;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .guest-badge {
-      white-space: nowrap;
-      font-weight: 700;
-      color: #1d6655;
-    }
-    .guest-badge.is-no { color: #8a2c2c; }
 
     .gift-note {
       margin: 28px auto 0;
@@ -591,16 +551,6 @@
           </button>
         </div>
 
-        <section class="guest-list-card" aria-labelledby="guest-list-title">
-          <div class="guest-list-header">
-            <span class="detail-label" id="guest-list-title" style="margin:0; color:#8a6c23;">Confirmaciones recientes</span>
-            <span id="guest-total" style="font:700 .8rem/1.2 system-ui,sans-serif; color:var(--navy);"></span>
-          </div>
-          <ul class="guest-list-items" id="guest-list">
-            <li class="guest-list-item">Cargando confirmaciones...</li>
-          </ul>
-        </section>
-
         <p class="gift-note">
           <span class="gift-note-label">Un detalle de cariño</span>
           <strong>🎁 Lluvia de sobres</strong>
@@ -642,7 +592,6 @@
       invitation.classList.add("is-visible");
       invitation.scrollIntoView({ behavior: "smooth", block: "start" });
       releaseConfetti();
-      loadGuestList();
     });
 
     const guestInput = document.getElementById("guest-names");
@@ -681,61 +630,6 @@
 
     document.getElementById("rsvp-confirm").addEventListener("click", () => sendWhatsApp(true));
     document.getElementById("rsvp-decline").addEventListener("click", () => sendWhatsApp(false));
-
-    function parseGuestListResponse(data) {
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.guests)) return data.guests;
-      if (data && Array.isArray(data.rows)) return data.rows;
-      return null;
-    }
-
-    async function loadGuestList() {
-      const listEl = document.getElementById("guest-list");
-      const totalEl = document.getElementById("guest-total");
-      if (!listEl) return;
-
-      const endpoint = `${SHEET_WEBHOOK_URL}?action=list&_=${Date.now()}`;
-
-      try {
-        const res = await fetch(endpoint, { cache: "no-store", redirect: "follow" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rawText = await res.text();
-        const data = JSON.parse(rawText);
-        const guests = parseGuestListResponse(data);
-        if (!guests) throw new Error("Formato inválido");
-
-        if (!guests.length) {
-          listEl.innerHTML = '<li class="guest-list-item">Aún no hay confirmaciones registradas.</li>';
-          if (totalEl) totalEl.textContent = "0 asistentes";
-          return;
-        }
-
-        const confirmedCount = guests
-          .filter(g => ["sí", "si", "yes", "true"].includes(String(g.status ?? "").trim().toLowerCase()))
-          .reduce((acc, g) => acc + Math.max(1, Number(g.companions ?? g.total ?? 1) || 1), 0);
-
-        if (totalEl) totalEl.textContent = `${confirmedCount} asistentes`;
-
-        listEl.innerHTML = guests.map(g => {
-          const isYes = ["sí", "si", "yes", "true"].includes(String(g.status ?? "").trim().toLowerCase());
-          const total = Math.max(1, Number(g.companions ?? g.total ?? 1) || 1);
-          const badgeClass = isYes ? "guest-badge" : "guest-badge is-no";
-          const badgeText = isYes ? `${total} persona${total > 1 ? "s" : ""}` : "No asiste";
-          const name = g.names ?? g.nombre ?? "Invitado";
-          return `<li class="guest-list-item"><span><strong>${escapeHtml(name)}</strong></span><span class="${badgeClass}">${escapeHtml(badgeText)}</span></li>`;
-        }).join("");
-      } catch {
-        listEl.innerHTML = '<li class="guest-list-item">No se pudo cargar el listado por ahora.</li>';
-      }
-    }
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
     document.getElementById("add-calendar").addEventListener("click", () => {
       const ics = [
