@@ -280,14 +280,6 @@
     }
     .time-period { color: var(--cream); font: 600 .85rem/1.2 system-ui, sans-serif; }
     .venue-name { display: block; margin: 11px 0; font-size: .95rem; line-height: 1.35; }
-    .venue-link {
-      display: inline-block;
-      margin-top: 3px;
-      color: var(--gold);
-      font: 650 .76rem/1.4 system-ui, sans-serif;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
     .map-preview {
       position: relative;
       display: grid;
@@ -332,11 +324,6 @@
       background: rgb(11 27 58 / 88%);
       font: 650 .62rem/1.3 system-ui, sans-serif;
       text-align: center;
-    }
-
-    .map-preview:focus-visible {
-      outline: 3px solid var(--gold);
-      outline-offset: 3px;
     }
 
     .countdown-title {
@@ -391,22 +378,55 @@
       background: transparent;
       border-color: #cbb996;
     }
-    .rsvp-decline:hover {
-      background: rgb(11 27 58 / 6%);
-    }
-    .calendar-button {
-      color: var(--cream);
-      background: var(--navy);
-    }
-    .calendar-button:hover {
-      background: #162e5c;
-    }
+    .rsvp-decline:hover { background: rgb(11 27 58 / 6%); }
+    .calendar-button { color: var(--cream); background: var(--navy); }
+    .calendar-button:hover { background: #162e5c; }
     .rsvp-feedback {
       min-height: 1.2em;
       margin: 0;
       color: #8a2c2c;
       font: 600 .8rem/1.3 system-ui, sans-serif;
     }
+
+    .guest-list-card {
+      max-width: 440px;
+      margin: 22px auto 0;
+      padding: 18px 20px;
+      border: 1px solid #e2d3b3;
+      border-radius: 14px;
+      background: #fffdf8;
+      text-align: left;
+    }
+    .guest-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .guest-list-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      font: 400 .9rem/1.4 system-ui, sans-serif;
+      color: var(--navy);
+    }
+    .guest-list-item {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f6efe0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guest-badge {
+      white-space: nowrap;
+      font-weight: 700;
+      color: #1d6655;
+    }
+    .guest-badge.is-no { color: #8a2c2c; }
 
     .gift-note {
       margin: 28px auto 0;
@@ -554,6 +574,22 @@
             placeholder="Ej.: María López, Carlos Pérez"
             autocomplete="name"
           >
+          <label class="detail-label" for="guest-companions" style="margin-bottom:0; color:#8a6c23;">Acompañantes adicionales</label>
+          <input
+            class="rsvp-input"
+            id="guest-companions"
+            type="number"
+            min="0"
+            max="20"
+            value="0"
+          >
+          <label class="detail-label" for="guest-observation" style="margin-bottom:0; color:#8a6c23;">Observación (opcional)</label>
+          <input
+            class="rsvp-input"
+            id="guest-observation"
+            type="text"
+            placeholder="Ej.: Llego con niño o alergia alimentaria"
+          >
           <p class="rsvp-feedback" id="rsvp-feedback" role="status" aria-live="polite"></p>
           <button class="button rsvp-button" id="rsvp-confirm" type="button">
             💬 Confirmar asistencia por WhatsApp
@@ -565,6 +601,16 @@
             📅 Guardar en mi calendario
           </button>
         </div>
+
+        <section class="guest-list-card" aria-labelledby="guest-list-title">
+          <div class="guest-list-header">
+            <span class="detail-label" id="guest-list-title" style="margin:0; color:#8a6c23;">Confirmaciones recientes</span>
+            <span id="guest-total" style="font:700 .8rem/1.2 system-ui,sans-serif; color:var(--navy);"></span>
+          </div>
+          <ul class="guest-list-items" id="guest-list">
+            <li class="guest-list-item">Cargando confirmaciones...</li>
+          </ul>
+        </section>
 
         <p class="gift-note">
           <span class="gift-note-label">Un detalle de cariño</span>
@@ -579,6 +625,8 @@
   </main>
 
   <script>
+    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpHhvYsURgCN-m1k0cdU_LG9n3edqXO2BeF4KjusfLUeoSFBefBYPwCJr1nuHU3v-ZWg/exec";
+
     const videoInput = document.getElementById("video-file");
     const video = document.getElementById("intro-video");
     const placeholder = document.getElementById("video-placeholder");
@@ -605,10 +653,22 @@
       invitation.classList.add("is-visible");
       invitation.scrollIntoView({ behavior: "smooth", block: "start" });
       releaseConfetti();
+      loadGuestList();
     });
 
     const guestInput = document.getElementById("guest-names");
+    const companionsInput = document.getElementById("guest-companions");
+    const observationInput = document.getElementById("guest-observation");
     const rsvpFeedback = document.getElementById("rsvp-feedback");
+
+    function recordAttendance(names, status, companions, observation) {
+      fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ names, status, companions, observation })
+      }).catch(() => {});
+    }
 
     function sendWhatsApp(attending) {
       const names = guestInput.value.trim();
@@ -617,16 +677,66 @@
         guestInput.focus();
         return;
       }
+      const companions = Math.max(0, Number.parseInt(companionsInput.value, 10) || 0);
+      const observation = observationInput.value.trim() || "Sin observación";
+      const status = attending ? "Sí" : "No";
+
       rsvpFeedback.textContent = "";
+      recordAttendance(names, status, companions, observation);
+
+      const compText = attending && companions > 0 ? ` (+${companions} acompañante${companions > 1 ? "s" : ""})` : "";
+      const obsText = observationInput.value.trim() ? ` Observación: ${observationInput.value.trim()}.` : "";
       const text = attending
-        ? `¡Hola, Yeimy! Confirmo asistencia de: ${names} a la celebración de una vida dedicada a enseñar Glorita. 🎉`
-        : `¡Hola, Yeimy! Soy ${names}. Lamentablemente no podré asistir a la celebración de Glorita, pero le envío todo mi cariño.`;
+        ? `¡Hola, Yeimy! Confirmo asistencia de: ${names}${compText} a la celebración de una vida dedicada a enseñar Glorita.${obsText} 🎉`
+        : `¡Hola, Yeimy! Soy ${names}. Lamentablemente no podré asistir a la celebración de Glorita, pero le envío todo mi cariño.${obsText}`;
       const url = "https://wa.me/573113180027?text=" + encodeURIComponent(text);
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
     document.getElementById("rsvp-confirm").addEventListener("click", () => sendWhatsApp(true));
     document.getElementById("rsvp-decline").addEventListener("click", () => sendWhatsApp(false));
+
+    async function loadGuestList() {
+      const listEl = document.getElementById("guest-list");
+      const totalEl = document.getElementById("guest-total");
+      if (!listEl) return;
+
+      try {
+        const res = await fetch(SHEET_WEBHOOK_URL, { cache: "no-store" });
+        const data = await res.json();
+        const guests = Array.isArray(data.guests) ? data.guests : [];
+
+        if (!guests.length) {
+          listEl.innerHTML = '<li class="guest-list-item">Aún no hay confirmaciones registradas.</li>';
+          if (totalEl) totalEl.textContent = "0 asistentes";
+          return;
+        }
+
+        const confirmedCount = guests
+          .filter(g => String(g.status).toLowerCase() === "sí" || String(g.status).toLowerCase() === "si")
+          .reduce((acc, g) => acc + 1 + (Number(g.companions) || 0), 0);
+
+        if (totalEl) totalEl.textContent = `${confirmedCount} asistentes`;
+
+        listEl.innerHTML = guests.map(g => {
+          const isYes = String(g.status).toLowerCase() === "sí" || String(g.status).toLowerCase() === "si";
+          const comp = Number(g.companions) > 0 ? ` (+${Number(g.companions)})` : "";
+          const badgeClass = isYes ? "guest-badge" : "guest-badge is-no";
+          const badgeText = isYes ? `Asiste${comp}` : "No asiste";
+          return `<li class="guest-list-item"><span><strong>${escapeHtml(g.names)}</strong></span><span class="${badgeClass}">${escapeHtml(badgeText)}</span></li>`;
+        }).join("");
+      } catch {
+        listEl.innerHTML = '<li class="guest-list-item">No se pudo cargar el listado por ahora.</li>';
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     document.getElementById("add-calendar").addEventListener("click", () => {
       const ics = [
