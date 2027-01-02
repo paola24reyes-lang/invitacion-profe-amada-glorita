@@ -222,6 +222,16 @@
       line-height: 1.5;
     }
 
+    .tribute-copy {
+      max-width: 540px;
+      margin: 0 auto 28px;
+      color: var(--navy);
+      font-size: clamp(.98rem, 2.5vw, 1.08rem);
+      line-height: 1.7;
+    }
+
+    .tribute-copy p:last-child { margin-bottom: 0; }
+
     .details {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -268,6 +278,14 @@
     }
     .time-period { color: var(--cream); font: 600 .85rem/1.2 system-ui, sans-serif; }
     .venue-name { display: block; margin: 11px 0; font-size: .95rem; line-height: 1.35; }
+    .venue-link {
+      display: inline-block;
+      margin-top: 3px;
+      color: var(--gold);
+      font: 650 .76rem/1.4 system-ui, sans-serif;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .map-preview {
       position: relative;
       display: grid;
@@ -473,10 +491,17 @@
     <section class="invitation" id="invitation" aria-labelledby="invite-title">
       <article class="card">
         <p class="ornament" aria-hidden="true">✦ ✧ ✦</p>
-        <p class="eyebrow">Con inmensa alegría te invitamos a celebrar</p>
+        <p class="eyebrow">Con inmensa alegría, te invitamos a celebrar con nosotros</p>
+        <p class="title-note">El cierre de una hermosa trayectoria y el comienzo de nuevas aventuras</p>
         <h2 id="invite-title">La Profe Glorita</h2>
-        <p class="title-note">su merecida celebración</p>
-        <p class="motto">«¡Se cierra un capítulo, comienza la mejor aventura!»</p>
+        <p class="motto">Quiere compartir contigo esta nueva etapa.</p>
+
+        <div class="tribute-copy">
+          <p>Después de tantos años de dedicación, compromiso, aprendizajes y experiencias, ha llegado el momento de celebrar el final de una etapa muy especial de su vida.</p>
+          <p>Un camino lleno de momentos inolvidables, enseñanzas y huellas que permanecerán para siempre.</p>
+          <p>Hoy queremos reunir a las personas que han sido parte de su historia para compartir la alegría de este nuevo comienzo, agradecer por todo lo vivido y brindar por las experiencias maravillosas que están por venir.</p>
+          <p><strong>Nos encantará que nos acompañes y hagas parte de esta celebración tan especial.</strong></p>
+        </div>
 
         <div class="details" aria-label="Detalles de la celebración">
           <div class="detail">
