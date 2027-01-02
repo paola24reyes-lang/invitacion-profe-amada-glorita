@@ -17,7 +17,6 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -574,21 +573,14 @@
             placeholder="Ej.: María López, Carlos Pérez"
             autocomplete="name"
           >
-          <label class="detail-label" for="guest-companions" style="margin-bottom:0; color:#8a6c23;">Acompañantes adicionales</label>
+          <label class="detail-label" for="guest-total-people" style="margin-bottom:0; color:#8a6c23;">Número total de personas que asisten</label>
           <input
             class="rsvp-input"
-            id="guest-companions"
+            id="guest-total-people"
             type="number"
-            min="0"
+            min="1"
             max="20"
-            value="0"
-          >
-          <label class="detail-label" for="guest-observation" style="margin-bottom:0; color:#8a6c23;">Observación (opcional)</label>
-          <input
-            class="rsvp-input"
-            id="guest-observation"
-            type="text"
-            placeholder="Ej.: Llego con niño o alergia alimentaria"
+            value="1"
           >
           <p class="rsvp-feedback" id="rsvp-feedback" role="status" aria-live="polite"></p>
           <button class="button rsvp-button" id="rsvp-confirm" type="button">
@@ -657,16 +649,15 @@
     });
 
     const guestInput = document.getElementById("guest-names");
-    const companionsInput = document.getElementById("guest-companions");
-    const observationInput = document.getElementById("guest-observation");
+    const totalPeopleInput = document.getElementById("guest-total-people");
     const rsvpFeedback = document.getElementById("rsvp-feedback");
 
-    function recordAttendance(names, status, companions, observation) {
+    function recordAttendance(names, status, totalPeople, observation) {
       fetch(SHEET_WEBHOOK_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ names, status, companions, observation })
+        body: JSON.stringify({ names, status, companions: totalPeople, observation })
       }).catch(() => {});
     }
 
@@ -677,18 +668,16 @@
         guestInput.focus();
         return;
       }
-      const companions = Math.max(0, Number.parseInt(companionsInput.value, 10) || 0);
-      const observation = observationInput.value.trim() || "Sin observación";
+      const totalPeople = attending ? Math.max(1, Number.parseInt(totalPeopleInput.value, 10) || 1) : 0;
       const status = attending ? "Sí" : "No";
 
       rsvpFeedback.textContent = "";
-      recordAttendance(names, status, companions, observation);
+      recordAttendance(names, status, totalPeople, "Sin observación");
 
-      const compText = attending && companions > 0 ? ` (+${companions} acompañante${companions > 1 ? "s" : ""})` : "";
-      const obsText = observationInput.value.trim() ? ` Observación: ${observationInput.value.trim()}.` : "";
+      const peopleText = attending ? ` (${totalPeople} persona${totalPeople > 1 ? "s" : ""} en total)` : "";
       const text = attending
-        ? `¡Hola, Yeimy! Confirmo asistencia de: ${names}${compText} a la celebración de una vida dedicada a enseñar Glorita.${obsText} 🎉`
-        : `¡Hola, Yeimy! Soy ${names}. Lamentablemente no podré asistir a la celebración de Glorita, pero le envío todo mi cariño.${obsText}`;
+        ? `¡Hola, Yeimy! Confirmo asistencia de: ${names}${peopleText} a la celebración de una vida dedicada a enseñar Glorita. 🎉`
+        : `¡Hola, Yeimy! Soy ${names}. Lamentablemente no podré asistir a la celebración de Glorita, pero le envío todo mi cariño.`;
       const url = "https://wa.me/573113180027?text=" + encodeURIComponent(text);
       window.open(url, "_blank", "noopener,noreferrer");
     }
@@ -714,15 +703,15 @@
 
         const confirmedCount = guests
           .filter(g => String(g.status).toLowerCase() === "sí" || String(g.status).toLowerCase() === "si")
-          .reduce((acc, g) => acc + 1 + (Number(g.companions) || 0), 0);
+          .reduce((acc, g) => acc + Math.max(1, Number(g.companions) || 1), 0);
 
         if (totalEl) totalEl.textContent = `${confirmedCount} asistentes`;
 
         listEl.innerHTML = guests.map(g => {
           const isYes = String(g.status).toLowerCase() === "sí" || String(g.status).toLowerCase() === "si";
-          const comp = Number(g.companions) > 0 ? ` (+${Number(g.companions)})` : "";
+          const total = Math.max(1, Number(g.companions) || 1);
           const badgeClass = isYes ? "guest-badge" : "guest-badge is-no";
-          const badgeText = isYes ? `Asiste${comp}` : "No asiste";
+          const badgeText = isYes ? `${total} persona${total > 1 ? "s" : ""}` : "No asiste";
           return `<li class="guest-list-item"><span><strong>${escapeHtml(g.names)}</strong></span><span class="${badgeClass}">${escapeHtml(badgeText)}</span></li>`;
         }).join("");
       } catch {
